@@ -1,18 +1,24 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
+import { Product } from './entity/product.entity';
 
 @Controller('product')
 export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
   @Get('lists')
-  getProductList(): string[] {
+  async getProductList(): Promise<Product[]> {
     return this.productService.getProducts();
   }
 
+  @Get(':id')
+  async getProductById(@Param('id') id: number): Promise<Product> {
+    return await this.productService.getProductById(id);
+  }
+
   @Post()
-  createProduct(@Body() data: CreateProductDto): string {
-    return this.productService.createProduct(data);
+  async createProduct(@Body() data: CreateProductDto): Promise<Product> {
+    return await this.productService.createProduct(data);
   }
 }
